@@ -29,7 +29,7 @@
             Alt,
         ],
         key: "Delete",
-        description: Some("Process Management - btop"),
+        description: Some("System Monitor"),
     ): Spawn("cosmic-monitor"),
     (
         modifiers: [
