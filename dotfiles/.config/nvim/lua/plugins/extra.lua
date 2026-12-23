@@ -65,21 +65,9 @@ return {
         end
       end
 
-      -- core queries shipped by lazy plugins (nvim-treesitter stores them under
-      -- runtime/queries, nvim-treesitter-textobjects under queries)
-      for _, plugin in ipairs(vim.fn.readdir(data .. "/lazy")) do
-        for _, sub in ipairs({ "queries", "runtime/queries" }) do
-          local qdir = string.format("%s/lazy/%s/%s", data, plugin, sub)
-          if vim.fn.isdirectory(qdir) == 1 then
-            for _, lang in ipairs(core) do
-              local q = string.format("%s/%s", qdir, lang)
-              if vim.fn.isdirectory(q) == 1 then
-                vim.fn.rename(q, q .. ".bak")
-              end
-            end
-          end
-        end
-      end
+      -- NOTE: do NOT move queries inside lazy plugins (lazy/*/queries, lazy/*/runtime/queries):
+      -- that creates git "local changes" and breaks `:Lazy update/sync`. Only site/queries
+      -- (symlinks created by old nvim-treesitter) needed to be moved aside.
 
       local parsers = { "html", "javascript", "json", "tsx", "typescript", "yaml" }
       vim.api.nvim_create_autocmd("VimEnter", {
@@ -106,12 +94,15 @@ return {
   { "sindrets/diffview.nvim" },
 
   -- the Go toolchain is not installed by default: disable gopls so mason-lspconfig
-  -- doesn't try (and fail) to install it ("Could not find executable \"go\" in PATH")
+  -- doesn't try (and fail) to install it ("Could not find executable \"go\" in PATH").
+  -- nil (Nix LSP) is already provided by the system (CuriOS/nix), so don't let mason
+  -- try to compile it with cargo.
   {
     "neovim/nvim-lspconfig",
     opts = {
       servers = {
         gopls = { enabled = false, mason = false },
+        nil_ls = { mason = false },
       },
     },
   },
