@@ -36,7 +36,9 @@ return {
       -- grammars (e.g. noice.nvim cmdline: "Query error ... Impossible pattern:
       -- name: (command_name) @_name").
       local site_queries = vim.fn.stdpath("data") .. "/site/queries"
-      if vim.fn.isdirectory(site_queries) == 1 then
+      -- only move it if it is not empty (an empty dir may be recreated by nvim-treesitter);
+      -- entries may be symlinks to lazy/nvim-treesitter/runtime/queries, so use readdir
+      if vim.fn.isdirectory(site_queries) == 1 and #vim.fn.readdir(site_queries) > 0 then
         local backup = site_queries .. ".bak." .. os.date("%Y%m%d%H%M%S")
         vim.fn.rename(site_queries, backup)
         vim.notify("Moved stale treesitter queries to " .. backup, vim.log.levels.WARN)
